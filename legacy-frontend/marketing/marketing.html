@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowera — Marketing Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<!-- استدعاء ملف الـ CSS المشترك (يجب أن يكون متواجداً في مجلد shared) -->
+<link rel="stylesheet" href="../shared/style.css">
+<!-- استدعاء ملف الـ CSS الخاص بالتسويق -->
+<link rel="stylesheet" href="./marketing.css">
+</head>
+<body>
+
+<div id="mkt-toast" class="confirmed-toast"></div>
+
+<!-- ======= AUTH ======= -->
+<div id="auth-wrapper">
+  <div class="brand-mark">
+    <div class="brand-name">Flowera</div>
+    <div class="brand-tagline">Marketing Intelligence</div>
+    <div class="brand-line"></div>
+  </div>
+  <div class="auth-heading" data-i18n="auth_title">مرحباً بك</div>
+  <div class="auth-sub2" data-i18n="auth_sub">أدخل بريدك الإلكتروني للمتابعة</div>
+  <div class="field">
+    <div class="field-lbl" data-i18n="auth_email">البريد الإلكتروني</div>
+    <input class="field-inp" type="email" id="auth-email" placeholder="you@company.com">
+  </div>
+  <button class="btn-gold" onclick="MktApp.doAuth()" data-i18n="auth_btn">الدخول</button>
+</div>
+
+<!-- ======= COMPANY FORM ======= -->
+<div id="company-form-wrapper" style="display: none;">
+  <div class="brand-mark" style="margin-bottom:32px">
+    <div class="brand-name">Flowera</div>
+    <div class="brand-tagline">New Company</div>
+    <div class="brand-line"></div>
+  </div>
+  <div class="auth-heading" style="margin-top:0" data-i18n="co_title">أنشئ شركتك</div>
+  <div class="auth-sub2" data-i18n="co_sub">أدخل بيانات شركتك للبدء</div>
+  <div class="form-grid">
+    <div class="field full">
+      <div class="field-lbl" data-i18n="co_email">البريد الرسمي للشركة</div>
+      <input class="field-inp" type="email" id="co-email" placeholder="info@company.com">
+    </div>
+    <div class="field full">
+      <div class="field-lbl" data-i18n="co_web">الموقع الإلكتروني</div>
+      <input class="field-inp" type="url" id="co-website" placeholder="https://company.com">
+    </div>
+    <div class="field">
+      <div class="field-lbl" data-i18n="co_ind">المجال</div>
+      <select class="field-inp" id="co-industry">
+        <option value="" data-i18n="co_ind_ph">اختر المجال</option>
+        <option>Real Estate</option>
+        <option>E-commerce</option>
+        <option>Healthcare</option>
+        <option>Education</option>
+        <option>Technology</option>
+        <option>Retail</option>
+        <option>Finance</option>
+        <option>Food & Beverage</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-lbl" data-i18n="co_country">الدولة</div>
+      <select class="field-inp" id="co-country">
+        <option value="" data-i18n="co_country_ph">اختر الدولة</option>
+        <option>Egypt</option>
+        <option>Saudi Arabia</option>
+        <option>UAE</option>
+        <option>Kuwait</option>
+        <option>Qatar</option>
+        <option>Jordan</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-lbl" data-i18n="co_role">دورك في الشركة</div>
+      <select class="field-inp" id="co-role">
+        <option value="" data-i18n="co_role_ph">اختر الدور</option>
+        <option>Owner</option>
+        <option>Marketing Manager</option>
+        <option>CMO</option>
+        <option>Agency</option>
+        <option>Freelancer</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-lbl" data-i18n="co_date">تاريخ الانضمام</div>
+      <input class="field-inp" type="date" id="co-date">
+    </div>
+  </div>
+  <button class="btn-gold" onclick="MktApp.createCompany()" data-i18n="co_btn">إنشاء الشركة والمتابعة</button>
+  <button class="btn-outline" onclick="MktApp.skipCompany()" data-i18n="co_skip">لديّ شركة مسجلة بالفعل</button>
+</div>
+
+<!-- ======= MAIN APP ======= -->
+<div id="app-layout" style="display: none;">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-mark">
+        <div class="brand-name" style="font-size:32px">Flowera</div>
+        <div class="brand-tagline">Marketing</div>
+      </div>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-item active" id="nav-post" onclick="MktApp.goTab('post')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Post-Campaign</span>
+      </button>
+      <button class="nav-item" id="nav-ongoing" onclick="MktApp.goTab('ongoing')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Ongoing-Campaign</span>
+      </button>
+      <button class="nav-item" id="nav-pre" onclick="MktApp.goTab('pre')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Pre-Campaign</span>
+      </button>
+      <button class="nav-item" id="nav-chat" onclick="MktApp.goTab('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AI Chatbot</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="company-badge">
+        <div class="company-logo" id="co-logo-badge">C</div>
+        <div class="company-info">
+          <div class="company-name" id="co-name-badge" data-i18n="co_badge_name">شركتك</div>
+          <div class="company-domain" id="co-domain-badge">company.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+    <div class="topbar">
+      <div class="lang-bar">
+        <button class="lang-btn active" id="btnAr" onclick="MktApp.setLang('ar')">عربي</button>
+        <button class="lang-btn" id="btnEn" onclick="MktApp.setLang('en')">English</button>
+      </div>
+      <button class="back-home-btn" onclick="MktApp.goToLanding()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Home
+      </button>
+      <div class="header-right">
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="avatar" id="user-avatar">U</div>
+      </div>
+    </div>
+
+    <div class="screens-container">
+
+      <!-- ======= POST-CAMPAIGN ======= -->
+      <div class="app-screen active" id="screen-post">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Post-Campaign Analysis</div>
+            <div class="page-sub" data-i18n="post_sub">ارفع بيانات حملتك المنتهية للحصول على تحليل شامل وتوصيات</div>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="post-ai-summary" checked style="display:none">
+          <div class="toggle-switch"></div>
+          <div class="toggle-label" data-i18n="ai_summary_toggle">تفعيل ملخص الذكاء الاصطناعي (AI Summary)</div>
+        </label>
+
+        <div id="post-upload-zone" class="upload-zone" onclick="MktApp.triggerUpload('post-file')">
+          <input type="file" id="post-file" accept=".csv,.xlsx,.xls" style="display:none" onchange="MktApp.handleFileUpload(this,'post')">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-title" id="post-upload-title" data-i18n="upload_title">ارفع ملف البيانات</div>
+          <div class="upload-sub" data-i18n="upload_sub">CSV أو Excel — بيانات الحملة المنتهية</div>
+          <div class="pill pill-gold" data-i18n="upload_btn">اختر ملفاً</div>
+        </div>
+
+        <div id="post-results" class="results-wrapper">
+          <!-- Native Dashboard Section -->
+          <div id="post-native-dash" style="display:none; flex-direction:column; gap:24px; margin-bottom:24px;">
+          <div class="sec-title"><span>لوحة تحليل البيانات (Data Analysis Dashboard)</span></div>
+
+            <!-- FILTERS BAR -->
+            <div id="post-filters-bar" style="background:var(--surface2); border:1px solid var(--border2); border-radius:var(--r); padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Platform</label>
+                <select id="post-filter-platform" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Platforms</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Age Group</label>
+                <select id="post-filter-age" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Ages</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Gender</label>
+                <select id="post-filter-gender" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Genders</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Location</label>
+                <select id="post-filter-location" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Locations</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Objective</label>
+                <select id="post-filter-objective" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Objectives</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Interest</label>
+                <select id="post-filter-interest" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('post')">
+                  <option value="All">All Interests</option>
+                </select>
+              </div>
+              <button onclick="MktApp.resetFilters('post')" style="background:var(--surface3);border:1px solid var(--border3);color:var(--text2);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:var(--font-en);white-space:nowrap">↺ Reset</button>
+            </div>
+
+            <!-- KPI METRICS -->
+            <div class="qs-row" id="post-dash-metrics"></div>
+
+            <!-- ROW 1: Platform Performance + Cost Metrics -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="post-chart-platform" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="post-chart-cost" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 2: Monthly Trend (full width) -->
+            <div id="post-chart-trend" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+
+            <!-- ROW 3: Status Pie + Age Group -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="post-chart-status" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="post-chart-age" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 4: Gender + Objective ROI -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="post-chart-gender" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="post-chart-objective" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 5: Revenue by Location (full width) -->
+            <div id="post-chart-location" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+
+            <!-- ROW 6: Top Interests + Platform by Location -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="post-chart-interest" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="post-chart-platform-location" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Recommendations Section -->
+          <div style="position:relative">
+            <div class="loading-overlay" id="post-rec-loading">
+              <div class="spinner"></div>
+              <div class="loading-txt" data-i18n="rec_loading">جاري تحليل الحملة...</div>
+            </div>
+            <!-- LLM Insights -->
+            <div class="insight-card" id="post-llm-card" style="margin-bottom:24px">
+              <div class="insight-badge">AI Summary</div>
+              <div style="font-size:16px;font-weight:500;margin-bottom:8px" data-i18n="llm_title">ملخص الذكاء الاصطناعي</div>
+              <div style="font-size:14px;color:var(--text2);line-height:1.6" id="post-llm-text" data-i18n="llm_placeholder">سيتم عرض تحليل الذكاء الاصطناعي هنا بناءً على بياناتك...</div>
+            </div>
+            <div class="sec-title">
+              <span data-i18n="rec_title_post">توصيات النظام — Post-Campaign</span>
+              <div class="results-badge">Completed</div>
+            </div>
+            <div class="rec-grid" id="post-rec-grid">
+              <!-- filled by JS -->
+            </div>
+            <button class="btn-outline" style="max-width:320px; margin: 32px auto 0; display: block;" onclick="MktApp.resetTab('post')" data-i18n="btn_reset">تحليل ملف جديد</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= ONGOING-CAMPAIGN ======= -->
+      <div class="app-screen" id="screen-ongoing">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Ongoing-Campaign Monitor</div>
+            <div class="page-sub" data-i18n="ongoing_sub">ارفع بيانات حملتك الجارية للحصول على تحليل فوري</div>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="ongoing-ai-summary" checked style="display:none">
+          <div class="toggle-switch"></div>
+          <div class="toggle-label" data-i18n="ai_summary_toggle">تفعيل ملخص الذكاء الاصطناعي (AI Summary)</div>
+        </label>
+
+        <div id="ongoing-upload-zone" class="upload-zone" onclick="MktApp.triggerUpload('ongoing-file')">
+          <input type="file" id="ongoing-file" accept=".csv,.xlsx,.xls" style="display:none" onchange="MktApp.handleFileUpload(this,'ongoing')">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-title" id="ongoing-upload-title" data-i18n="on_upload_title">ارفع ملف البيانات الجارية</div>
+          <div class="upload-sub" data-i18n="on_upload_sub">CSV أو Excel — بيانات الحملة النشطة حالياً</div>
+          <div class="pill pill-rose" data-i18n="upload_btn">اختر ملفاً</div>
+        </div>
+
+        <div id="ongoing-results" class="results-wrapper">
+          <!-- Native Dashboard Section -->
+          <div id="ongoing-native-dash" style="display:none; flex-direction:column; gap:24px; margin-bottom:24px;">
+          <div class="sec-title"><span>لوحة تحليل البيانات (Data Analysis Dashboard)</span></div>
+
+            <!-- FILTERS BAR -->
+            <div id="ongoing-filters-bar" style="background:var(--surface2); border:1px solid var(--border2); border-radius:var(--r); padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Platform</label>
+                <select id="ongoing-filter-platform" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Platforms</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Age Group</label>
+                <select id="ongoing-filter-age" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Ages</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Gender</label>
+                <select id="ongoing-filter-gender" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Genders</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Location</label>
+                <select id="ongoing-filter-location" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Locations</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Objective</label>
+                <select id="ongoing-filter-objective" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Objectives</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:130px;flex:1">
+                <label style="font-size:11px;color:var(--text3);font-family:var(--font-en)">Interest</label>
+                <select id="ongoing-filter-interest" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 10px;font-size:13px;font-family:var(--font-en)" onchange="MktApp.applyFilters('ongoing')">
+                  <option value="All">All Interests</option>
+                </select>
+              </div>
+              <button onclick="MktApp.resetFilters('ongoing')" style="background:var(--surface3);border:1px solid var(--border3);color:var(--text2);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:var(--font-en);white-space:nowrap">↺ Reset</button>
+            </div>
+
+            <!-- KPI METRICS -->
+            <div class="qs-row" id="ongoing-dash-metrics"></div>
+
+            <!-- ROW 1: Platform Performance + Cost Metrics -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="ongoing-chart-platform" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="ongoing-chart-cost" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 2: Monthly Trend (full width) -->
+            <div id="ongoing-chart-trend" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+
+            <!-- ROW 3: Status Pie + Age Group -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="ongoing-chart-status" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="ongoing-chart-age" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 4: Gender + Objective ROI -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="ongoing-chart-gender" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="ongoing-chart-objective" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+            <!-- ROW 5: Revenue by Location (full width) -->
+            <div id="ongoing-chart-location" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+
+            <!-- ROW 6: Top Interests + Platform by Location -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div id="ongoing-chart-interest" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+              <div id="ongoing-chart-platform-location" style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); padding:16px; min-width:0;"></div>
+            </div>
+
+          </div>
+          <div class="divider"></div>
+          <div style="position:relative">
+            <div class="loading-overlay" id="ongoing-rec-loading">
+              <div class="spinner"></div>
+              <div class="loading-txt" data-i18n="rec_loading">جاري تحليل الحملة...</div>
+            </div>
+
+            <!-- LLM Insights -->
+            <div class="insight-card" id="ongoing-llm-card" style="margin-bottom:24px">
+              <div class="insight-badge">AI Summary</div>
+              <div style="font-size:16px;font-weight:500;margin-bottom:8px" data-i18n="llm_title">ملخص الذكاء الاصطناعي</div>
+              <div style="font-size:14px;color:var(--text2);line-height:1.6" id="ongoing-llm-text" data-i18n="llm_placeholder">سيتم عرض تحليل الذكاء الاصطناعي هنا بناءً على بياناتك...</div>
+            </div>
+            <div class="sec-title">
+              <span data-i18n="rec_title_on">توصيات النظام — Ongoing Campaign</span>
+              <div class="results-badge">Live</div>
+            </div>
+            <!-- SUMMARY STATS -->
+            <div class="qs-row" id="ongoing-summary-stats" style="margin-bottom:24px"></div>
+            <div class="rec-grid" id="ongoing-rec-grid"></div>
+            <button class="btn-outline" style="max-width:320px; margin: 32px auto 0; display: block;" onclick="MktApp.resetTab('ongoing')" data-i18n="btn_reset">تحليل ملف جديد</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= PRE-CAMPAIGN ======= -->
+      <div class="app-screen" id="screen-pre">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Pre-Campaign Planner</div>
+            <div class="page-sub" data-i18n="pre_sub">أدخل تفاصيل حملتك القادمة واحصل على توصيات مدعومة بالذكاء الاصطناعي</div>
+          </div>
+        </div>
+
+        <div id="pre-form-panel" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:32px">
+          <div class="pre-form-grid">
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_plat">المنصة</div>
+              <select class="field-inp" id="pre-platform">
+                <option value="" data-i18n="pre_plat_ph">اختر المنصة</option>
+                <option value="facebook">Facebook</option>
+                <option value="instagram">Instagram</option>
+                <option value="tiktok">TikTok</option>
+                <option value="twitter">X (Twitter)</option>
+                <option value="snapchat">Snapchat</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_int">الاهتمام (Interest)</div>
+              <select class="field-inp" id="pre-interest">
+                <option value="" data-i18n="pre_int_ph">اختر الاهتمام</option>
+                <option value="health">Health</option>
+                <option value="fashion">Fashion</option>
+                <option value="technology">Technology</option>
+                <option value="food">Food & Beverage</option>
+                <option value="sports">Sports</option>
+                <option value="travel">Travel</option>
+                <option value="beauty">Beauty</option>
+                <option value="education">Education</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_obj">الهدف (Objective)</div>
+              <select class="field-inp" id="pre-objective">
+                <option value="" data-i18n="pre_obj_ph">اختر الهدف</option>
+                <option value="brand awareness">Brand Awareness</option>
+                <option value="conversions">Conversions</option>
+                <option value="traffic">Traffic</option>
+                <option value="lead generation">Lead Generation</option>
+                <option value="engagement">Engagement</option>
+                <option value="app installs">App Installs</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_gen">الجنس</div>
+              <select class="field-inp" id="pre-gender">
+                <option value="" data-i18n="pre_gen_ph">اختر الجنس</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="all">All Genders</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_age">الفئة العمرية</div>
+              <select class="field-inp" id="pre-age">
+                <option value="" data-i18n="pre_age_ph">اختر الفئة</option>
+                <option value="18-24">18-24</option>
+                <option value="25-34">25-34</option>
+                <option value="35-44">35-44</option>
+                <option value="45-54">45-54</option>
+                <option value="55+">55+</option>
+                <option value="all">All Ages</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-lbl" data-i18n="pre_dur">مدة الحملة (أيام)</div>
+              <div class="range-row">
+                <input type="range" id="pre-duration" min="1" max="90" value="30" oninput="MktApp.updateDuration(this.value)">
+                <div class="range-val" id="pre-duration-val">30 يوم</div>
+              </div>
+            </div>
+            <div class="field full">
+              <div class="field-lbl" data-i18n="pre_budg">الميزانية الإجمالية (USD)</div>
+              <div class="range-row">
+                <input type="range" id="pre-budget" min="100" max="50000" step="100" value="5000" oninput="document.getElementById('pre-budget-val').textContent='$'+Number(this.value).toLocaleString()">
+                <div class="range-val" id="pre-budget-val">$5,000</div>
+              </div>
+            </div>
+            <div class="field full" style="margin-top:8px">
+              <label class="toggle-row" style="margin-bottom:0">
+                <input type="checkbox" id="pre-ai-summary" checked style="display:none">
+                <div class="toggle-switch"></div>
+                <div class="toggle-label" data-i18n="ai_summary_toggle">تفعيل ملخص الذكاء الاصطناعي (AI Summary)</div>
+              </label>
+            </div>
+          </div>
+          <button class="btn-gold" onclick="MktApp.runPreCampaign()" style="max-width:320px" data-i18n="pre_btn">
+            الحصول على التوصيات
+          </button>
+        </div>
+
+        <div id="pre-results" class="results-wrapper" style="margin-top:24px">
+          <div style="position:relative">
+            <div class="loading-overlay" id="pre-rec-loading">
+              <div class="spinner"></div>
+              <div class="loading-txt" data-i18n="pre_loading">جاري تحليل بياناتك...</div>
+            </div>
+            <!-- LLM Insights -->
+            <div class="insight-card" id="pre-llm-card" style="margin-bottom:24px">
+              <div class="insight-badge">AI Summary</div>
+              <div style="font-size:16px;font-weight:500;margin-bottom:8px" data-i18n="llm_title">ملخص الذكاء الاصطناعي</div>
+              <div style="font-size:14px;color:var(--text2);line-height:1.6" id="pre-llm-text" data-i18n="llm_placeholder">سيتم عرض تحليل الذكاء الاصطناعي هنا بناءً على بياناتك...</div>
+            </div>
+            <div class="sec-title">
+              <span data-i18n="rec_title_pre">توصيات النظام — Pre-Campaign</span>
+              <div class="results-badge">Ready</div>
+            </div>
+            <div class="rec-grid" id="pre-rec-grid"></div>
+            <button class="btn-outline" style="max-width:320px; margin: 32px auto 0; display: block;" onclick="MktApp.resetTab('pre')" data-i18n="btn_reset_pre">تخطيط حملة جديدة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= CHAT BOT ======= -->
+      <div class="app-screen" id="screen-chat" style="padding:0">
+        <div class="chat-container">
+          <div class="chat-topbar">
+            <div class="bot-av">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1" fill="var(--gold)" stroke="none"/></svg>
+            </div>
+            <div>
+              <div class="bot-name-txt">Flowera AI Assistant</div>
+              <div class="bot-online"><div class="online-dot"></div>Online</div>
+            </div>
+          </div>
+
+          <div id="chat-file-bar" class="chat-file-notice" onclick="MktApp.triggerUpload('chat-kb-file')">
+            <input type="file" id="chat-kb-file" accept=".pdf,.csv,.xlsx,.txt" style="display:none" onchange="MktApp.handleChatFileUpload(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="chat-file-txt" data-i18n="chat_file">ارفع ملف أولاً لتفعيل المحادثة — <span>اختر ملف</span></div>
+          </div>
+
+          <div class="chat-body" id="chatBody">
+            <div class="msg bot">
+              <div class="msg-mini-av">F</div>
+              <div class="msg-bbl" data-i18n="chat_welcome">مرحباً! أنا مساعد Flowera الذكي. ارفع ملفاً أولاً ثم اسألني عن حملاتك التسويقية وسأساعدك في تحليلها.</div>
+            </div>
+          </div>
+
+          <div class="qr-bar">
+            <div class="qr" onclick="MktApp.sendQuick(0)" data-i18n="qr1">ما أفضل حملة لديّ؟</div>
+            <div class="qr" onclick="MktApp.sendQuick(1)" data-i18n="qr2">حلل أداء الحملات</div>
+            <div class="qr" onclick="MktApp.sendQuick(2)" data-i18n="qr3">توصيات للحملة القادمة</div>
+          </div>
+
+          <div class="chat-foot">
+            <input class="chat-inp" id="chatIn" placeholder="اسأل عن حملاتك التسويقية..." data-i18n-placeholder="chat_ph" onkeydown="if(event.key==='Enter') MktApp.sendChat()">
+            <button class="send-btn" onclick="MktApp.sendChat()">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screens-container -->
+  </div><!-- /main-wrapper -->
+</div><!-- /app-layout -->
+
+<script src="./marketing.js"></script>
+</body>
+</html>

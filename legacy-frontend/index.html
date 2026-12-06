@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowera — AI Automation Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- إذا كان لديك ملف CSS مشترك، يمكنك استدعاؤه هنا -->
+<!-- <link rel="stylesheet" href="./shared/style.css"> -->
+<style>
+/* ===== RESET & ROOT ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0C0C0E;
+  --surface:#141417;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.1);
+  --text:#EEEEF0;
+  --text2:#9898A8;
+  --text3:#55555F;
+  --gold:#4A90E2;
+  --gold-dim:rgba(74,144,226,0.12);
+  --mint:#6EC9A9;
+  --mint-dim:rgba(110,201,169,0.12);
+  --font-ar:'IBM Plex Sans Arabic',sans-serif;
+  --font-display:'Cormorant Garamond',serif;
+  --font-en:'DM Sans',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  font-family:var(--font-ar);
+  color:var(--text);
+  width:100vw;
+  height:100vh;
+  margin:0;padding:0;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ===== LANDING PAGE SPECIFIC ===== */
+.lp-nav {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 60px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;background:rgba(12,12,14,0.92);
+  backdrop-filter:blur(12px);flex-shrink:0;
+}
+.lp-logo { display:flex;align-items:center;gap:12px; }
+.lp-logo-text { font-family:var(--font-display);font-size:26px;letter-spacing:0.1em;color:var(--text); }
+.lp-logo-badge {
+  font-size:9px;color:var(--gold);letter-spacing:0.18em;text-transform:uppercase;
+  background:var(--gold-dim);border:1px solid rgba(74,144,226,0.2);
+  padding:3px 10px;border-radius:20px;font-family:var(--font-en);
+}
+.lp-nav-right { display:flex;align-items:center;gap:16px; }
+
+.lp-hero {
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:80px 60px 60px;min-height:65vh;position:relative;overflow:hidden;
+}
+.lp-hero::before {
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(74,144,226,0.07) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(110,201,169,0.05) 0%, transparent 40%),
+    radial-gradient(circle at 60% 85%, rgba(232,147,122,0.03) 0%, transparent 40%);
+  pointer-events:none;
+}
+.lp-grid-bg {
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;mask-image:radial-gradient(ellipse at center, black 0%, transparent 70%);
+}
+.lp-eyebrow {
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold-dim);border:1px solid rgba(74,144,226,0.2);
+  padding:6px 18px;border-radius:24px;
+  font-size:11px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;
+  font-family:var(--font-en);margin-bottom:24px;
+  animation:fadeInDown 0.6s ease both;
+}
+.lp-eyebrow::before {
+  content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.6)}}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.lp-headline {
+  font-family:var(--font-display);
+  font-size:clamp(40px, 5.5vw, 76px);
+  font-weight:500;letter-spacing:0.02em;line-height:1.08;
+  margin-bottom:20px;color:var(--text);
+  animation:fadeInDown 0.6s 0.1s ease both;
+}
+.lp-headline .grad {
+  background:linear-gradient(135deg, var(--gold) 0%, var(--mint) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.lp-sub {
+  font-size:17px;color:var(--text2);max-width:560px;line-height:1.75;
+  margin-bottom:44px;font-family:var(--font-en);
+  animation:fadeInDown 0.6s 0.2s ease both;
+}
+.lp-cta-group {
+  display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+  animation:fadeInUp 0.6s 0.3s ease both;
+}
+.lp-cta-primary {
+  padding:15px 36px;background:var(--gold);border:none;border-radius:12px;
+  color:#0C0C0E;font-size:15px;font-weight:600;cursor:pointer;
+  font-family:var(--font-en);letter-spacing:0.02em;transition:all 0.2s;
+}
+.lp-cta-primary:hover{opacity:0.9;transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,144,226,0.3);}
+.lp-cta-secondary {
+  padding:15px 36px;background:transparent;border:1px solid var(--border2);border-radius:12px;
+  color:var(--text);font-size:15px;font-weight:500;cursor:pointer;
+  font-family:var(--font-en);transition:all 0.2s;
+}
+.lp-cta-secondary:hover{border-color:var(--gold);color:var(--gold);}
+
+.lp-stats {
+  display:flex;gap:0;justify-content:center;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.lp-stat {
+  text-align:center;padding:28px 48px;border-right:1px solid var(--border);flex:1;max-width:220px;
+}
+.lp-stat:last-child{border-right:none;}
+.lp-stat-val {
+  font-family:var(--font-en);font-size:30px;font-weight:700;color:var(--text);
+  margin-bottom:4px;line-height:1;
+}
+.lp-stat-lbl { font-size:12px;color:var(--text3);letter-spacing:0.05em; }
+
+.lp-services { padding:80px 60px;flex-shrink:0; }
+.lp-section-header { text-align:center;margin-bottom:56px; }
+.lp-section-eyebrow {
+  font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);
+  font-family:var(--font-en);margin-bottom:14px;
+}
+.lp-section-title {
+  font-family:var(--font-display);font-size:clamp(28px, 3vw, 44px);font-weight:500;
+  color:var(--text);margin-bottom:12px;
+}
+.lp-section-sub {
+  font-size:15px;color:var(--text2);max-width:480px;margin:0 auto;line-height:1.7;
+  font-family:var(--font-en);
+}
+
+.lp-service-grid { display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1100px;margin:0 auto; }
+.lp-service-card {
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:20px;padding:40px;cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  position:relative;overflow:hidden;
+}
+.lp-service-card::after {
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 50%);
+  pointer-events:none;
+}
+.lp-service-card:hover { transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.3); }
+.lp-service-card.mkt:hover { border-color:rgba(74,144,226,0.4); }
+.lp-service-card.inv:hover { border-color:rgba(110,201,169,0.4); }
+
+.lp-card-icon {
+  width:56px;height:56px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:24px;
+}
+.lp-card-icon svg { width:26px;height:26px; }
+.lp-card-icon.mkt { background:var(--gold-dim);border:1px solid rgba(74,144,226,0.25); }
+.lp-card-icon.inv { background:var(--mint-dim);border:1px solid rgba(110,201,169,0.25); }
+
+.lp-card-label {
+  font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  font-family:var(--font-en);margin-bottom:8px;font-weight:600;
+}
+.lp-card-label.mkt { color:var(--gold); }
+.lp-card-label.inv { color:var(--mint); }
+.lp-card-title {
+  font-family:var(--font-display);font-size:28px;font-weight:500;
+  color:var(--text);margin-bottom:12px;letter-spacing:0.04em;
+}
+.lp-card-desc {
+  font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:24px;font-family:var(--font-en);
+}
+.lp-card-features { display:flex;flex-direction:column;gap:10px;margin-bottom:28px; }
+.lp-feature {
+  display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2);font-family:var(--font-en);
+}
+.lp-feature-dot {
+  width:5px;height:5px;border-radius:50%;flex-shrink:0;
+}
+.lp-feature-dot.mkt { background:var(--gold); }
+.lp-feature-dot.inv { background:var(--mint); }
+
+.lp-card-btn {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-radius:12px;
+  font-size:13px;font-weight:600;font-family:var(--font-en);
+  border:none;cursor:pointer;width:100%;transition:all 0.2s;letter-spacing:0.04em;text-transform:uppercase;
+}
+.lp-card-btn svg { width:18px;height:18px;transition:transform 0.2s; }
+.lp-card-btn:hover svg { transform:translateX(4px); }
+.lp-card-btn.mkt { background:var(--gold);color:#0C0C0E; }
+.lp-card-btn.inv { background:rgba(110,201,169,0.12);color:var(--mint);border:1px solid rgba(110,201,169,0.3); }
+.lp-card-btn.inv:hover { background:var(--mint);color:#0C0C0E;border-color:var(--mint); }
+
+.lp-footer {
+  padding:28px 60px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.lp-footer-brand { font-family:var(--font-display);font-size:20px;color:var(--text3); }
+.lp-footer-copy { font-size:12px;color:var(--text3);font-family:var(--font-en); }
+</style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="lp-nav">
+    <div class="lp-logo">
+      <div class="lp-logo-text">Flowera</div>
+      <div class="lp-logo-badge">AI Automation Agency</div>
+    </div>
+    <div class="lp-nav-right">
+      <div style="font-size:13px;color:var(--text3);font-family:var(--font-en)">Powered by AI</div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="lp-hero">
+    <div class="lp-grid-bg"></div>
+    <div class="lp-eyebrow">Next-generation Business Automation</div>
+    <h1 class="lp-headline">
+      Intelligence That<br><span class="grad">Drives Growth</span>
+    </h1>
+    <p class="lp-sub">
+      We provide AI-powered automation solutions for businesses, helping them reduce repetitive work and enhance their systems with intelligent AI features.
+    </p>
+    <div class="lp-cta-group">
+      <button class="lp-cta-primary" onclick="document.getElementById('services-section').scrollIntoView({behavior:'smooth'})">Explore Services</button>
+      <button class="lp-cta-secondary" onclick="document.getElementById('services-section').scrollIntoView({behavior:'smooth'})">Learn More</button>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="lp-stats">
+    <div class="lp-stat">
+      <div class="lp-stat-val">2</div>
+      <div class="lp-stat-lbl">AI SERVICES</div>
+    </div>
+    <div class="lp-stat">
+      <div class="lp-stat-val">100%</div>
+      <div class="lp-stat-lbl">AI-POWERED</div>
+    </div>
+    <div class="lp-stat">
+      <div class="lp-stat-val">Real-time</div>
+      <div class="lp-stat-lbl">ANALYTICS</div>
+    </div>
+    <div class="lp-stat">
+      <div class="lp-stat-val">∞</div>
+      <div class="lp-stat-lbl">SCALABLE</div>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <section class="lp-services" id="services-section">
+    <div class="lp-section-header">
+      <div class="lp-section-eyebrow">Our Services</div>
+      <div class="lp-section-title">Choose Your Intelligence Module</div>
+      <div class="lp-section-sub">Each service operates independently with its own login system, database, and AI engine. Select the one you need.</div>
+    </div>
+
+    <div class="lp-service-grid">
+      <!-- Marketing Intelligence -->
+      <!-- [تعديل هام]: تم تغيير الـ Routing ليقوم بتوجيه المتصفح للصفحة الجديدة -->
+      <div class="lp-service-card mkt" onclick="window.location.href='./marketing/marketing.html'">
+        <div class="lp-card-icon mkt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="lp-card-label mkt">Service 01 · Marketing</div>
+        <div class="lp-card-title">Marketing Intelligence</div>
+        <div class="lp-card-desc">
+          Analyze campaign performance, detect success patterns, and get AI-powered recommendations to build better marketing campaigns.
+        </div>
+        <div class="lp-card-features">
+          <div class="lp-feature"><div class="lp-feature-dot mkt"></div>Analyze campaign performance & ROI</div>
+          <div class="lp-feature"><div class="lp-feature-dot mkt"></div>Detect if campaigns are successful</div>
+          <div class="lp-feature"><div class="lp-feature-dot mkt"></div>AI-powered recommendations engine</div>
+          <div class="lp-feature"><div class="lp-feature-dot mkt"></div>AI chatbot for marketing support</div>
+          <div class="lp-feature"><div class="lp-feature-dot mkt"></div>Help build better future campaigns</div>
+        </div>
+        <button class="lp-card-btn mkt">
+          <span>Launch Marketing</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Inventory Intelligence -->
+      <!-- [تعديل هام]: تم تغيير الـ Routing ليقوم بتوجيه المتصفح للصفحة الجديدة -->
+      <div class="lp-service-card inv" onclick="window.location.href='./inventory/inventory.html'">
+        <div class="lp-card-icon inv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linecap="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+        </div>
+        <div class="lp-card-label inv">Service 02 · Inventory</div>
+        <div class="lp-card-title">Inventory Intelligence</div>
+        <div class="lp-card-desc">
+          Manage inventory smarter with AI-powered forecasting, automated invoice scanning, stock tracking, and intelligent order detection.
+        </div>
+        <div class="lp-card-features">
+          <div class="lp-feature"><div class="lp-feature-dot inv"></div>Analyze inventory performance & trends</div>
+          <div class="lp-feature"><div class="lp-feature-dot inv"></div>Invoice scanning — extract products via AI</div>
+          <div class="lp-feature"><div class="lp-feature-dot inv"></div>Smart stock search & monitoring</div>
+          <div class="lp-feature"><div class="lp-feature-dot inv"></div>Order detection & automation</div>
+          <div class="lp-feature"><div class="lp-feature-dot inv"></div>AI chatbot for inventory assistance</div>
+        </div>
+        <button class="lp-card-btn inv">
+          <span>Launch Inventory</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="lp-footer">
+    <div class="lp-footer-brand">Flowera</div>
+    <div class="lp-footer-copy">© 2026 Flowera AI Automation Agency. All rights reserved.</div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,389 @@
+{
+  "name": "Marketing_service",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/automation-marketing-service",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1232,
+        -144
+      ],
+      "id": "aba5994c-8fb6-400b-a48d-e2d08eac2832",
+      "name": "Webhook",
+      "webhookId": "abdfff85-76f6-451b-9bd5-2cc058650a8a",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "03kvO4SVfXLboBthUcfGl",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/03kvO4SVfXLboBthUcfGl",
+          "cachedResultName": "pre_campaign"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -224
+      ],
+      "id": "f9f2c82f-43bb-4a14-8c19-02f71b7102b9",
+      "name": "Call 'pre_campaign'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "0s70eclgiehYbFDOEM_Z8",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/0s70eclgiehYbFDOEM_Z8",
+          "cachedResultName": "chatbot_marketing"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        144
+      ],
+      "id": "3dfb3c29-ac3d-48e2-a07a-ba51ddc4cc57",
+      "name": "Call 'chatbot_marketing'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "upAS8tH7wmJk16vn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/upAS8tH7wmJk16vn",
+          "cachedResultName": "ongoing_campaign"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -32
+      ],
+      "id": "2e66a5fa-5126-4363-a450-12e5a346e82e",
+      "name": "Call 'ongoing_campaign'"
+    },
+    {
+      "parameters": {
+        "height": 832,
+        "width": 1984
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1744,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "e80ddcb3-ffe5-40c5-af8c-ac96f93a654e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.scenario }}",
+                    "rightValue": "post_campaign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5a2cbe42-cc69-4d79-987a-f429a38ea785"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "post_campaign"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9eaf0f7c-f1e9-4145-a2d1-5a11a258871f",
+                    "leftValue": "={{ $json.body.scenario }}",
+                    "rightValue": "pre_campaign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pre_campaign"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "129038e0-8885-41f9-b759-fdc0d72fa64a",
+                    "leftValue": "={{ $json.body.scenario }}",
+                    "rightValue": "ongoing_campaign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ongoing_campaign"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c14c3691-aa6c-405c-9c9e-4064399b9798",
+                    "leftValue": "={{ $json.body.scenario }}",
+                    "rightValue": "chat_bot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "chat_bot"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -928,
+        -176
+      ],
+      "id": "e7e65daa-6e4a-4e91-b1a1-cc98373b670d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NdDR2kewqj9wO2DB",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NdDR2kewqj9wO2DB",
+          "cachedResultName": "post_campaign"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -432
+      ],
+      "id": "2f1e7538-7e70-4177-8dee-8f858ce9e304",
+      "name": "Call 'post_campaign'1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -160,
+        -144
+      ],
+      "id": "0b41dc43-12ef-4915-a634-793d3d8ab70c",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'chatbot_marketing'": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'pre_campaign'": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'ongoing_campaign'": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'post_campaign'1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'pre_campaign'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'ongoing_campaign'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'chatbot_marketing'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'post_campaign'1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9fa6bb49-350b-4e25-8f6f-a0f472114e46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1740cec240a54f5b7ab024e1c84d7053e4da5c663f19f05c36404b5a9a4158b1"
+  },
+  "id": "wx2Z1f7IQ8szkzviPQLAx",
+  "tags": []
+}

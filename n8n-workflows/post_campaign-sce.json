@@ -1,0 +1,349 @@
+{
+  "name": "post_campaign",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -192,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "🚀 Data Intake & Trigger:\nThe workflow is initiated via a Webhook that receives raw marketing data, including user_id, Company_Name, and the source file.\n\n🧹 Automated Data Cleaning:\nThe system sends the raw data to the (Auto_cleaned) API, which performs initial processing and analysis.\n\n🔄 Dynamic Row Handling:\nUsing the Split Out node, the system dynamically handles any number of data rows provided by the user, ensuring scalability.\n\n📁 Format Transformation:\nThe cleaned JSON data is converted into a CSV format using the Convert to File node to meet the specific requirements of the recommendation engine.\n\n🤖 AI Recommendation Engine:\nA specialized API (recommendation_post_campaign) processes the CSV file to generate tailored marketing recommendations.\n\n🗄️ Parallel Database Logging:\nThe generated recommendations are asynchronously stored in the database for historical tracking, while the primary flow continues to prevent latency.\n\n🔀 Data Merging & Synchronization:\nA Merge node synchronizes the analysis and recommendation streams, ensuring all computations are complete before responding.\n\n📦 Structured API Response:\nThe final Edit Fields node filters and formats the output into a clean JSON Array, delivering only the essential insights back to the website.",
+        "height": 1120,
+        "width": 2336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -464,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "85c6657a-b3b8-4db8-bac9-17e2b9dd49a0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/auto-clean/clean-data",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "user_id",
+              "value": "={{ $json.body.user_id }}"
+            },
+            {
+              "name": "company_name",
+              "value": "={{ $json.body.Company_Name }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        16,
+        608
+      ],
+      "id": "a9eba7d9-46f9-416a-a76f-9644d8fd900f",
+      "name": "Auto_cleaned"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/recommendation/recommendation/post-campaign/upload",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "explain_failed_summary",
+              "value": "={{ !!$node[\"When Executed by Another Workflow\"].json.body.explain_failed_summary }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        768,
+        720
+      ],
+      "id": "535011b5-c7e2-47ce-b945-7644487e5546",
+      "name": "recommendation_post_campaign"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        288,
+        720
+      ],
+      "id": "77c02f44-797e-4cf6-b034-626b8f266b98",
+      "name": "Split Out of data cleaned"
+    },
+    {
+      "parameters": {
+        "options": {
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        720
+      ],
+      "id": "cd194594-07a1-44cb-bb87-f49b25f49909",
+      "name": "Convert to File to recommendation"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        992,
+        784
+      ],
+      "id": "c3a7ecec-16e1-4456-8540-6abb50160b98",
+      "name": "Split Out to database"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1392,
+        448
+      ],
+      "id": "d4823d3a-e4b9-46a3-9381-9c22b13f58a9",
+      "name": "Merge results"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5727e09-1967-47a6-bcd8-d233bfd7dbad",
+              "name": "Cleaned_data",
+              "value": "={{ $json.data }}",
+              "type": "array"
+            },
+            {
+              "id": "8df93289-e936-45e1-b22d-e00329ec1044",
+              "name": "recommendation_resulets",
+              "value": "={{ $json.results }}",
+              "type": "array"
+            },
+            {
+              "id": "e6fd9101-5b2b-4c33-a741-57c03d8e5a9b",
+              "name": "user_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.body.user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c20c74d3-362e-44a0-8e0e-9fb0bacaef8d",
+              "name": "LLM_Summary",
+              "value": "={{ $json.driver_summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        464
+      ],
+      "id": "0735d735-f419-465b-beaa-208e330600e9",
+      "name": "Edit Fields out put"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1168,
+        784
+      ],
+      "id": "10083342-82c9-40b1-b6cb-8823c9327334",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "nIrkj1At0kklkBs9",
+          "name": "Postgres account-Marketing-service"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Auto_cleaned",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto_cleaned": {
+      "main": [
+        [
+          {
+            "node": "Split Out of data cleaned",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recommendation_post_campaign": {
+      "main": [
+        [
+          {
+            "node": "Split Out to database",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out of data cleaned": {
+      "main": [
+        [
+          {
+            "node": "Convert to File to recommendation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File to recommendation": {
+      "main": [
+        [
+          {
+            "node": "recommendation_post_campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out to database": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge results": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields out put",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields out put": {
+      "main": [
+        []
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Merge results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "7e903bc4-fe94-4e37-966d-3f730172fdc4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1740cec240a54f5b7ab024e1c84d7053e4da5c663f19f05c36404b5a9a4158b1"
+  },
+  "id": "NdDR2kewqj9wO2DB",
+  "tags": []
+}

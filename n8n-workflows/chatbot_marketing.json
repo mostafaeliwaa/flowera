@@ -1,0 +1,223 @@
+{
+  "name": "chatbot_marketing",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -640,
+        -144
+      ],
+      "id": "97b84d19-5a94-4d48-849c-e63c0ac2fa96",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "height": 400,
+        "width": 1424
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "c2b9a521-e8e9-4a69-9b34-3d94752fd25e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53ce9fba-3080-4bd0-9f14-7c0e889f8969",
+              "name": "user_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.body.user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "319b1d6c-aed0-43e3-9396-0582783c49c1",
+              "name": "chat_bot_response",
+              "value": "={{ $json.result }}",
+              "type": "string"
+            },
+            {
+              "id": "aee8a58f-f14e-4be2-89a7-33e995738a75",
+              "name": "session_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.body.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "24e15ecf-fa88-4ffc-8901-5d4fbdc65b19",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -32
+      ],
+      "id": "9c63001f-2187-4142-a45a-06295bf10262",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f042a3bd-f995-4135-b6df-a835c87c4c11",
+              "leftValue": "={{ $json.body.chat_text }}",
+              "rightValue": "={{ typeof $json.chat_text === 'string' && $json.chat_text.trim().length > 0 }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -384,
+        -144
+      ],
+      "id": "e42617c7-9e41-4514-b7f2-21c7f3919399",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/chatbot/upload_file",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "=data0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -80,
+        -224
+      ],
+      "id": "5095a402-a5cd-4b6b-8a0c-80ad4f9a282a",
+      "name": "chat_bot_upload_file",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/chatbot/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $('When Executed by Another Workflow').item.json.body.chat_text }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.body.session_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "93f78dcd-3c20-46de-b63d-7763c92e5117",
+      "name": "chat_bot_chat"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "chat_bot_upload_file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "chat_bot_chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chat_bot_upload_file": {
+      "main": [
+        []
+      ]
+    },
+    "chat_bot_chat": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "83f5a69e-4c58-4b91-9748-1ba18f4e6e9b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1740cec240a54f5b7ab024e1c84d7053e4da5c663f19f05c36404b5a9a4158b1"
+  },
+  "id": "0s70eclgiehYbFDOEM_Z8",
+  "tags": []
+}

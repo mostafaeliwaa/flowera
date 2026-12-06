@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16
+    container_name: admind-db
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: admind
+    ports:
+      - '5433:5432'
+    volumes:
+      - admind-db-data:/var/lib/postgresql/data
+      # We could mount the data.sql to /docker-entrypoint-initdb.d/ to auto-load it
+      # but since it's 84MB, we'll run it manually once to see progress
+      - ../data.sql:/docker-entrypoint-initdb.d/01-data.sql:ro
+
+volumes:
+  admind-db-data:

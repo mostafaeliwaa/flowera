@@ -1,0 +1,358 @@
+{
+  "name": "ongoing_campaign",
+  "nodes": [
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "recommendations",
+          "mode": "list",
+          "cachedResultName": "recommendations"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "confidence_score": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "rec_id",
+              "displayName": "rec_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_id",
+              "displayName": "campaign_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "based_on_report_id",
+              "displayName": "based_on_report_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommendation_text",
+              "displayName": "recommendation_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence_score",
+              "displayName": "confidence_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "generated_date",
+              "displayName": "generated_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1168,
+        432
+      ],
+      "id": "57275c1a-534e-43e1-8f15-735aee9034b2",
+      "name": "Insert rows in a table1",
+      "credentials": {
+        "postgres": {
+          "id": "nIrkj1At0kklkBs9",
+          "name": "Postgres account-Marketing-service"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 608,
+        "width": 2160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "bfeb2b4b-74e5-47ce-bda3-607ed8ae647f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "3a01d520-1a88-4457-abe5-41c8336216eb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/recommendation/in-flight/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        368
+      ],
+      "id": "35df48ae-6a4b-4ad1-80f0-9d522ed19c50",
+      "name": "recommendation_ongoing_campaign"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://marketing-service.onrender.com/auto-clean/clean-data",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "value",
+              "value": "data0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        48,
+        224
+      ],
+      "id": "f49a46c7-cb59-4668-96b9-7c700f219c5b",
+      "name": "Auto_cleaned"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        368
+      ],
+      "id": "64a8b0bb-b23c-4d51-811e-bc2d00776c8f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        368
+      ],
+      "id": "ae711eed-08b6-4e04-8dc3-dbc30449bcd8",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        896,
+        432
+      ],
+      "id": "1a4e9f1b-3a69-48f7-bad8-b4b3046ec9cd",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1392,
+        128
+      ],
+      "id": "3f95c9e1-fc10-411f-827b-dbe6e70e6315",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        144
+      ],
+      "id": "994c0a21-40f8-4771-afa4-c89d74e4bd02",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Auto_cleaned",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recommendation_ongoing_campaign": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Auto_cleaned": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "recommendation_ongoing_campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "339e37ef-3574-4ea5-a39b-1115a8b20044",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1740cec240a54f5b7ab024e1c84d7053e4da5c663f19f05c36404b5a9a4158b1"
+  },
+  "id": "upAS8tH7wmJk16vn",
+  "tags": []
+}

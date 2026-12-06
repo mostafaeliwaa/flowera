@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  frontend:
+    image: nginx:alpine
+    container_name: admind-frontend
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./flow-era-landing/out:/usr/share/nginx/html
+    # Note: For Hostinger Shared Hosting, you would upload the 'out' contents to public_html.
+    # For VPS, this serves the exported static site.

@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+.next
+.env*
+!.env.example
+*.md
+Dockerfile
+.dockerignore
+.eslintrc*
+.prettierrc*

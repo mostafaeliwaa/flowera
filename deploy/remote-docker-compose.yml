@@ -1,0 +1,20 @@
+services:
+  flow-era-app:
+    image: ${DOCKERHUB_USERNAME}/flow-era-landing:latest
+    container_name: flow-era-app
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - MARKETING_SERVICE_URL=${MARKETING_SERVICE_URL}
+    networks:
+      - fz-proxy-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+networks:
+  fz-proxy-network:
+    external: true

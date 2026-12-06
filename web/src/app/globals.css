@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-inter: 'Inter', sans-serif;
+    --font-poppins: 'Poppins', sans-serif;
+    --font-arabic: 'Noto Sans Arabic', sans-serif;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-body;
+  }
+
+  /* Arabic font support */
+  [dir="rtl"] body {
+    font-family: var(--font-arabic), var(--font-inter), sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+
+  /* RTL adjustments */
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] h4,
+  [dir="rtl"] h5,
+  [dir="rtl"] h6 {
+    font-family: var(--font-arabic), var(--font-poppins), sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f9fafb;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2563eb;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1d4ed8;
+}
+
+
+@layer components {
+  /* Custom Chatbot Markdown Styles */
+  .prose {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .prose h1, .prose h2, .prose h3 {
+    @apply font-heading font-bold text-indigo-900 mt-4 mb-2;
+  }
+  .prose h3 { font-size: 1.125rem; }
+  .prose p { @apply mb-3; }
+  .prose ul, .prose ol { @apply ml-6 mb-4 list-disc; }
+  .prose li { @apply mb-1.5; }
+  .prose strong { @apply font-bold text-indigo-700; }
+  .prose table { @apply w-full border-collapse my-4 text-xs; }
+  .prose th, .prose td { @apply border border-gray-200 p-2 text-left; }
+  .prose th { @apply bg-gray-50 font-bold; }
+  .prose blockquote { @apply border-l-4 border-indigo-200 pl-4 italic text-gray-700 my-4; }
+  .prose code { @apply bg-gray-100 px-1 rounded text-pink-600 font-mono; }
+}

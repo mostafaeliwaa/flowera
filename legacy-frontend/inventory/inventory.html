@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowera — Inventory Intelligence (Web)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="inventory.css">
+</head>
+<body>
+
+<div id="toast" class="confirmed-toast"></div>
+
+<!-- ======= AUTH WRAPPER ======= -->
+<div id="auth-wrapper">
+  <div class="brand-mark">
+    <div class="brand-name">Flowera</div>
+    <div class="brand-tagline" id="t-tagline">Inventory Intelligence</div>
+    <div class="brand-line"></div>
+  </div>
+
+  <!-- Login Section -->
+  <div id="inv-view-login">
+    <div class="auth-heading" id="t-welcome">Welcome back</div>
+    <div class="auth-sub2" id="t-welcome-sub">Sign in to continue</div>
+    <div class="field">
+      <div class="field-lbl" id="t-email">Email</div>
+      <input class="field-inp" type="email" id="login-email" placeholder="manager@flowera.store">
+    </div>
+    <div class="field">
+      <div class="field-lbl" id="t-pass">Password</div>
+      <input class="field-inp" type="password" id="login-pass" placeholder="••••••••">
+    </div>
+    <button class="btn-gold" onclick="InvApp.goMain()" id="t-signin">Sign In</button>
+    <div class="auth-footer"><span id="t-no-acc">No account? </span><span onclick="InvApp.toggleAuth('signup')" id="t-register">Register</span></div>
+  </div>
+
+  <!-- Sign Up Section (New) -->
+  <div id="inv-view-signup" style="display:none">
+    <div class="auth-heading">Create Account</div>
+    <div class="auth-sub2">Join Flowera Inventory</div>
+    <div class="field">
+      <div class="field-lbl">Full Name</div>
+      <input class="field-inp" type="text" id="reg-name" placeholder="Enter your name">
+    </div>
+    <div class="field">
+      <div class="field-lbl">Email</div>
+      <input class="field-inp" type="email" id="reg-email" placeholder="name@flowera.store">
+    </div>
+    <div class="field">
+      <div class="field-lbl">Password</div>
+      <input class="field-inp" type="password" id="reg-pass" placeholder="••••••••">
+    </div>
+    <button class="btn-gold" onclick="InvApp.handleSignUp()">Register</button>
+    <div class="auth-footer">Already have an account? <span onclick="InvApp.toggleAuth('login')">Sign In</span></div>
+  </div>
+</div>
+
+<!-- ======= MAIN APP LAYOUT ======= -->
+<div id="app-layout">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-mark">
+        <div class="brand-name" style="font-size: 32px;">Flowera</div>
+        <div class="brand-tagline" id="t-tagline-side">Inventory Intelligence</div>
+      </div>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-item active" id="nav-dash" onclick="InvApp.goTab('dash')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span id="nt-dash">Home</span>
+      </button>
+      <button class="nav-item" id="nav-orders" onclick="InvApp.goTab('orders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="nt-orders">Orders</span>
+      </button>
+      <button class="nav-item" id="nav-scan" onclick="InvApp.goTab('scan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        <span id="nt-scan">Scan</span>
+      </button>
+      <button class="nav-item" id="nav-supplies" onclick="InvApp.goTab('supplies')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span id="nt-inv">Stock</span>
+      </button>
+      <button class="nav-item" id="nav-chat" onclick="InvApp.goTab('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span id="nt-chat">AI</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="main-wrapper">
+    <div class="topbar">
+      <div class="lang-bar">
+        <button class="lang-btn" id="btnAr" onclick="InvApp.setLang('ar')">عربي</button>
+        <button class="lang-btn active" id="btnEn" onclick="InvApp.setLang('en')">English</button>
+      </div>
+      <div class="header-right">
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="avatar" id="user-avatar-main">M</div>
+      </div>
+    </div>
+
+    <div class="screens-container">
+      <!-- DASHBOARD -->
+      <div class="app-screen active" id="screen-dash">
+        <div class="page-header">
+          <div>
+            <div class="page-sub" id="t-greeting">Good morning,</div>
+            <div class="page-title" id="t-user-name">Marwan</div>
+          </div>
+        </div>
+        <div class="qs-row">
+          <div class="qs-card c-gold"><div class="qs-label" id="t-qs1">Total SKUs</div><div class="qs-val">312</div><div class="qs-trend" id="t-qs1t">↑ 14 this month</div></div>
+          <div class="qs-card c-mint"><div class="qs-label" id="t-qs2">In Stock</div><div class="qs-val">241</div><div class="qs-trend" id="t-qs2t">77% healthy</div></div>
+          <div class="qs-card c-rose"><div class="qs-label" id="t-qs3">Low Stock</div><div class="qs-val">48</div><div class="qs-trend" id="t-qs3t">needs reorder</div></div>
+          <div class="qs-card c-red"><div class="qs-label" id="t-qs4">Out of Stock</div><div class="qs-val">23</div><div class="qs-trend" id="t-qs4t">urgent action</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div>
+            <div class="forecast-card">
+              <div class="forecast-badge" id="t-ai-badge">AI Forecast · Next 72h</div>
+              <div class="forecast-title" id="t-forecast-title">Items expected to run out</div>
+              <div class="forecast-sub" id="t-forecast-sub">Based on current sales velocity & stock levels</div>
+              <div class="forecast-items">
+                <div class="fi-row"><div class="fi-name" id="t-fi1">Handbags — Classic Collection</div><div class="fi-days urgent" id="t-fi1d">~1 day</div></div>
+                <div class="fi-row"><div class="fi-name" id="t-fi2">Rose Oud Perfume 50ml</div><div class="fi-days soon" id="t-fi2d">~2 days</div></div>
+                <div class="fi-row"><div class="fi-name" id="t-fi3">Matte Lipstick Set</div><div class="fi-days ok" id="t-fi3d">~3 days</div></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title" style="margin-bottom:20px;"><span id="t-top-prod">Top Selling Today</span><a id="t-see-all">See all</a></div>
+            <div class="top-prod-list">
+              <div class="tp-item"><div class="tp-info"><div class="tp-name" id="t-tp1">Classic Tote Bag</div><div class="tp-cat" id="t-tp1c">Bags</div></div><div class="tp-right"><div class="tp-rev">4,200 EGP</div><div class="tp-units" id="t-tp1u">18 units</div></div></div>
+              <div class="tp-item"><div class="tp-info"><div class="tp-name" id="t-tp2">Rose Oud 50ml</div><div class="tp-cat" id="t-tp2c">Perfumes</div></div><div class="tp-right"><div class="tp-rev">3,150 EGP</div><div class="tp-units" id="t-tp2u">9 units</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="app-screen" id="screen-orders">
+        <div class="page-header"><div><div class="page-title" id="t-orders-title">Order Hub</div><div class="page-sub" id="t-orders-sub">Manage & AI-suggested orders</div></div></div>
+        <div id="order-panel-active" class="order-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ORDER DETAILS -->
+      <div class="app-screen" id="screen-order-details">
+        <div class="page-header">
+          <div><div class="page-title" id="order-detail-title">Order Details</div><div class="page-sub" id="order-detail-sub"></div></div>
+          <div class="header-right"><div class="icon-btn" onclick="InvApp.hideOrderDetails()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div></div>
+        </div>
+        <div class="sec-title"><span id="t-order-items">Items</span></div>
+        <div class="order-items-list" id="order-items-container"></div>
+        <button class="btn-gold" style="margin-top: 32px; max-width: 300px;" onclick="InvApp.hideOrderDetails()" id="t-confirm-items">Confirm Items</button>
+      </div>
+
+      <!-- SCAN -->
+      <div class="app-screen" id="screen-scan">
+        <div class="page-header"><div><div class="page-title" id="t-scan-title">Scan & Upload</div><div class="page-sub" id="t-scan-sub">Scan barcode or upload product image</div></div></div>
+        <div class="scan-zone">
+          <div class="cam-frame">
+            <div class="cam-corner tl"></div><div class="cam-corner tr"></div><div class="cam-corner bl"></div><div class="cam-corner br"></div>
+            <div class="cam-scan-line"></div><div class="cam-placeholder-text" id="t-cam-text">Point at barcode</div>
+          </div>
+          <div class="scan-title" id="t-scan-cta">Align barcode in frame</div><div class="scan-sub" id="t-scan-or">or choose another method below</div>
+        </div>
+        <div class="scan-methods">
+          <div class="method-btn" onclick="InvApp.openInvoicePanel('camera')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="method-label" id="t-m1">Camera Scan</span></div>
+          <div class="method-btn" onclick="InvApp.openInvoicePanel('upload')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="method-label" id="t-m2">Upload File</span></div>
+          <div class="method-btn" onclick="InvApp.openInvoicePanel('manual')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span class="method-label" id="t-m3">Manual Entry</span></div>
+        </div>
+      </div>
+
+      <!-- STOCK -->
+      <div class="app-screen" id="screen-supplies">
+        <div class="page-header"><div class="page-title" id="t-inv-title">Inventory</div><div class="page-sub" id="t-inv-sub">312 SKUs</div></div>
+        <div style="display:flex; gap:16px; margin-bottom:24px; flex-wrap:wrap;">
+          <select id="branchSelect" class="custom-select" onchange="InvApp.renderInventory()">
+            <option value="main">Main Inventory</option><option value="br1">Sheraton</option><option value="br2">New Cairo</option><option value="br3">Alexandria</option>
+          </select>
+          <div class="search-row" style="flex:1;"><input id="t-search-name" placeholder="Search..." oninput="InvApp.renderInventory()"></div>
+        </div>
+        <div class="prod-list" id="inventory-list"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="app-screen" id="screen-chat" style="padding:0;">
+        <div class="chat-container">
+          <div class="chat-topbar"><div class="bot-name-txt" id="t-bot-name">Flowera Assistant</div></div>
+          <div class="chat-body" id="chatBody"></div>
+          <div class="qr-bar">
+            <button class="qr" id="t-qr1" onclick="InvApp.sendQuick(0)">Reorder low items</button>
+            <button class="qr" id="t-qr2" onclick="InvApp.sendQuick(1)">Today's report</button>
+          </div>
+          <div class="chat-foot">
+            <input class="chat-inp" id="chatIn" placeholder="Ask..." onkeydown="if(event.key==='Enter')InvApp.sendChat()">
+            <button class="send-btn" onclick="InvApp.sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE PANEL -->
+<div id="invoice-backdrop" class="backdrop" style="display:none" onclick="InvApp.closeInvoicePanel()"></div>
+<div id="invoice-panel" class="invoice-panel">
+  <div class="invoice-panel-header"><div class="invoice-panel-title" id="inv-panel-title">Items</div></div>
+  <div id="invoice-panel-loading" style="display:none">Loading...</div>
+  <div id="invoice-cards-container" class="invoice-cards-grid"></div>
+  <button class="btn-confirm" onclick="InvApp.confirmInvoiceItems()">Confirm</button>
+</div>
+
+<script src="inventory.js"></script>
+</body>
+</html>
